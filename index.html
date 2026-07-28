@@ -679,7 +679,7 @@ async function handleLogin(){
     const isHandle=raw.startsWith('@');
     const search=isHandle?raw.slice(1):raw;
     const filter=isHandle?`username=ilike.${encodeURIComponent(search)}`:`nickname=ilike.${encodeURIComponent(search)}`;
-    const users=await dbQ('bundle_users',{filter,select:'id,nickname,username,avatar,password_hash,email,muted_until'});
+    const users=await dbQ('bundle_users',{filter,select:'id,nickname,username,avatar,email,muted_until'});
     if(!users||users.length===0){err.textContent='Аккаунт не найден — зарегистрируйся!';btn.disabled=false;btn.textContent='Войти';return;}
     const user=users[0];
     if(isAdmin(user.nickname)||isAdminUser(user.username)){
@@ -688,7 +688,9 @@ async function handleLogin(){
       if(ok!==true){err.textContent='Неверный пароль';btn.disabled=false;btn.textContent='Войти';return;}
       me=user;await finishLogin();
     } else {
-      if(user.password_hash!==hashP(pass)){err.textContent='Неверный пароль';btn.disabled=false;btn.textContent='Войти';return;}
+      const pr=await fetch(`${SUPABASE_URL}/rest/v1/rpc/check_user_password`,{method:'POST',headers:H,body:JSON.stringify({p_id:user.id,p_pass:pass})});
+      const passOk=await pr.json();
+      if(passOk!==true){err.textContent='Неверный пароль';btn.disabled=false;btn.textContent='Войти';return;}
       if(user.email){
         const code=genCode();otpCode=code;otpData=user;otpMode='login';
         try{await sendOtp(user.email,code,user.nickname);}catch(e){console.warn(e);showToast('Не удалось отправить email',4000);}
@@ -723,7 +725,8 @@ async function handleRegister(){
     if(bu&&bu.length>0){err.textContent='@username занят';btn.disabled=false;btn.textContent='Создать аккаунт';return;}
     const uid='u_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
     const res=await dbI('bundle_users',{id:uid,nickname:nick,username:uname,email:null,avatar:avatarDataUrl||null,password_hash:hashP(pass),last_seen:new Date().toISOString()});
-    me=res[0]||{id:uid,nickname:nick,username:uname,avatar:avatarDataUrl||null};
+    me=res[0]?{...res[0]}:{id:uid,nickname:nick,username:uname,avatar:avatarDataUrl||null};
+    delete me.password_hash;
     await finishLogin();
   }catch(e){console.error(e);err.textContent='Ошибка подключения';}
   btn.disabled=false;btn.textContent='Создать аккаунт';
@@ -745,7 +748,8 @@ async function verifyOtp(){
       const d=otpData;
       const uid='u_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
       const res=await dbI('bundle_users',{id:uid,nickname:d.nick,username:d.username,email:d.email,avatar:d.avatar||null,password_hash:d.passHash,last_seen:new Date().toISOString()});
-      me=res[0]||{id:uid,nickname:d.nick,username:d.username,avatar:d.avatar||null};
+      me=res[0]?{...res[0]}:{id:uid,nickname:d.nick,username:d.username,avatar:d.avatar||null};
+      delete me.password_hash;
       await finishLogin();
     } else if(otpMode==='login'){
       me=otpData;await finishLogin();
@@ -1041,16 +1045,8 @@ async function updateOnline(){
   if(saved){
     try{
       const local=JSON.parse(saved);
-      const fresh=await dbQ('bundle_users',{filter:`id=eq.${local.id}`,select:'id,nickname,username,avatar,muted_until,email,password_hash'});
+      const fresh=await dbQ('bundle_users',{filter:`id=eq.${local.id}`,select:'id,nickname,username,avatar,muted_until,email'});
       if(fresh&&fresh.length>0){
-        // Выпинуть старых юзеров без пароля (кроме Neked)
-        if(!fresh[0].password_hash&&!isAdmin(fresh[0].nickname)&&!isAdminUser(fresh[0].username)){
-          localStorage.removeItem('bundle-user');
-          document.body.classList.remove('checking');
-          document.getElementById('authScreen').classList.add('active');
-          showToast('Обновление: пожалуйста, зарегистрируйся заново',6000);
-          return;
-        }
         me={...fresh[0],sessionToken:local.sessionToken||btoa(local.id+':'+Date.now())};
         localStorage.setItem('bundle-user',JSON.stringify(me));
         await dbP('bundle_users',`id=eq.${me.id}`,{last_seen:new Date().toISOString()});
