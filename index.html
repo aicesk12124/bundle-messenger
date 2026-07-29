@@ -143,8 +143,8 @@
       </div>
     </div>
     <div class="channel-list">
-      <div class="channel-section-header"><span>Каналы</span></div>
-      <div class="channel-item active" id="globalChatItem" onclick="switchToGlobal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Глобальный чат</div>
+      <div class="channel-section-header"><span>Каналы</span><button class="add-dm-btn" id="restoreGlobalBtn" onclick="restoreGlobalChat()" title="Показать глобальный чат" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+      <div class="channel-item active" id="globalChatItem" onclick="switchToGlobal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span style="flex:1">Глобальный чат</span><button class="chat-dots-btn" onclick="event.stopPropagation();toggleChatDotsMenu(event,'global')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button></div>
       <div class="channel-section-header" style="margin-top:8px"><span>Личные</span><button class="add-dm-btn" onclick="openNewDM()" title="Новый чат"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
       <div id="dmList"></div>
     </div>
@@ -176,6 +176,13 @@
 
     <div class="messages-wrap" id="messagesWrap"><div class="loading-msg">Загрузка...</div></div>
     <div id="mutedBanner">🔇 Замьючен до <span id="mutedUntilText"></span></div>
+    <div id="dmRequestBanner" style="display:none;padding:10px 16px;border-top:1px solid var(--border);background:var(--bg3);align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;">
+      <span style="font-size:13px;color:var(--text2)">Заявка на переписку от <b id="dmRequestFromNick" style="color:var(--text)"></b></span>
+      <div style="display:flex;gap:8px">
+        <button onclick="declineDmRequest()" style="background:rgba(248,113,113,.15);border:none;color:#f87171;width:32px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button onclick="acceptDmRequest()" style="background:rgba(34,197,94,.15);border:none;color:#22c55e;width:32px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      </div>
+    </div>
 
     <div class="input-area">
       <div class="img-preview-bar" id="imgPreviewBar">
@@ -285,6 +292,24 @@
     </div>
   </div>
 </div>
+
+<!-- PROFILE MODAL -->
+<div class="profile-modal-bg" id="profileModal" onclick="if(event.target===this)closeProfileModal()">
+  <div class="profile-card">
+    <button class="profile-close" onclick="closeProfileModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="profile-avatar" id="profileAvatar"></div>
+    <div class="profile-name" id="profileName">—</div>
+    <div class="profile-handle" id="profileHandle"></div>
+    <div class="profile-lastseen" id="profileLastSeen"></div>
+    <div class="profile-btns">
+      <button class="btn-secondary" id="profileMsgBtn" onclick="profileModalMessage()">Написать</button>
+      <button class="btn-secondary" id="profileBlockBtn" onclick="profileModalToggleBlock()" style="color:#f87171"></button>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT ITEM DOTS MENU (глобальный чат + личные) -->
+<div class="chat-dots-menu" id="chatDotsMenu"></div>
 
 <script src="js/config.js"></script>
 <script src="js/state.js"></script>

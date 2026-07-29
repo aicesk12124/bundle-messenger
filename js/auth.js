@@ -180,6 +180,7 @@ async function enterChat(){
   checkMute();updateOnline();
   await loadMessages();
   connectPoll();
+  loadDmThreadsAndBlocks();
   setInterval(updateOnline,30000);
   setInterval(()=>dbP('bundle_users',`id=eq.${me.id}`,{last_seen:new Date().toISOString()}).catch(()=>{}),20000);
   setInterval(checkMute,15000);
