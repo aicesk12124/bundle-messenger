@@ -11,14 +11,14 @@ function threadKeyPair(a,b){return [a,b].sort();}
 
 async function getOrCreateThread(targetId){
   const [a,b]=threadKeyPair(me.id,targetId);
-  const existing=await dbQ('bundle_dm_threads',{filter:`and(user_a.eq.${a},user_b.eq.${b})`,select:'*'});
+  const existing=await dbQ('bundle_dm_threads',{filter:`and=(user_a.eq.${a},user_b.eq.${b})`,select:'*'});
   if(existing&&existing.length>0)return existing[0];
   try{
     const created=await dbI('bundle_dm_threads',{user_a:a,user_b:b,initiated_by:me.id,status:'pending'});
     if(created&&created[0])return created[0];
   }catch(e){
     // могли создать параллельно с другой вкладки/пользователем — просто перечитываем
-    const retry=await dbQ('bundle_dm_threads',{filter:`and(user_a.eq.${a},user_b.eq.${b})`,select:'*'});
+    const retry=await dbQ('bundle_dm_threads',{filter:`and=(user_a.eq.${a},user_b.eq.${b})`,select:'*'});
     if(retry&&retry.length>0)return retry[0];
     throw e;
   }
@@ -206,7 +206,12 @@ async function pollDM(target){
   try{
     const filter=`and(or(and(from_id.eq.${me.id},to_id.eq.${target.id}),and(from_id.eq.${target.id},to_id.eq.${me.id})),id.gt.${dmLastMsgId})`;
     const msgs=await dbQ('bundle_dms',{filter,select:'*',order:'created_at.asc',limit:30});
-    if(Array.isArray(msgs)&&msgs.length>0)msgs.forEach(m=>{if(m.id>dmLastMsgId)dmLastMsgId=m.id;renderDMMsg(m,true);});
+    if(Array.isArray(msgs)&&msgs.length>0){
+      const wrap=document.getElementById('messagesWrap');
+      const placeholder=wrap.querySelector('.sys-msg');
+      if(placeholder)placeholder.remove();
+      msgs.forEach(m=>{if(m.id>dmLastMsgId)dmLastMsgId=m.id;renderDMMsg(m,true);});
+    }
   }catch{}
 }
 
