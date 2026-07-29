@@ -1,7 +1,7 @@
 // ════════════════════════════════════════
 // ⚙️  КОНФИГ — замени ключи на свои!
 // ════════════════════════════════════════
-const SUPABASE_URL = 'https://kluzmyvmmtqfvalmyjwg.supabase.co';
+const SUPABASE_URL = 'https://bundleforussia.sharadoravech.workers.dev';
 const SUPABASE_KEY = 'sb_publishable_ac-xWcsXHDZOdXzgGRkxBA_ukG15LJF';
 const STORAGE_BUCKET = 'bundle-images'; // создай bucket с таким именем в Supabase Storage → Public
 
