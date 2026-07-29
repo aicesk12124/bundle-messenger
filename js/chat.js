@@ -1,5 +1,5 @@
 // ── MESSAGE HELPERS ──
-const canSend=()=>!isMuted()&&(!!(document.getElementById('msgInput').value.trim())||!!attachFile);
+const canSend=()=>!isMuted()&&!dmCannotSend&&!(currentMode==='dm'&&currentDMUser&&isBlockedPair(currentDMUser.id))&&(!!(document.getElementById('msgInput').value.trim())||!!attachFile);
 
 // ── IMAGE ATTACH ──
 function handleFileSelect(e){
@@ -70,8 +70,9 @@ async function loadMessages(){
 function renderMsg(msg,scroll){
   if(msg.id&&renderedIds.has(String(msg.id)))return;
   if(msg.id)renderedIds.add(String(msg.id));
-  const wrap=document.getElementById('messagesWrap');
   const isOwn=msg.user_id===me?.id;
+  if(!isOwn&&isBlockedPair(msg.user_id))return; // скрываем сообщения заблокированных друг для друга
+  const wrap=document.getElementById('messagesWrap');
   const ds=fmtDate(msg.created_at);
   if(ds!==lastDate){const d=document.createElement('div');d.className='date-divider';d.textContent=ds;wrap.appendChild(d);lastDate=ds;lastSenderId=null;}
   const showSender=!isOwn&&msg.user_id!==lastSenderId;
@@ -88,6 +89,7 @@ function renderMsg(msg,scroll){
   av.className='msg-avatar av-grad-'+_gradIdx;
   if(msg.user_avatar)av.innerHTML=`<img src="${msg.user_avatar}">`;
   else{av.textContent=(msg.user_nickname||'?')[0].toUpperCase();av.style.color='#fff';}
+  if(!isOwn){av.style.cursor='pointer';av.addEventListener('click',ev=>{ev.stopPropagation();openProfileModalById(msg.user_id);});}
   // Only show avatar on last message in a group (when next msg is different sender)
   if(isOwn)av.style.visibility='hidden';
 

@@ -44,3 +44,9 @@ async function sendOtp(email,code,name){
 // ── FORMATTERS ──
 const fmtTime=ts=>new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 function fmtDate(ts){const d=new Date(ts),t=new Date();if(d.toDateString()===t.toDateString())return'Сегодня';const y=new Date(t);y.setDate(t.getDate()-1);if(d.toDateString()===y.toDateString())return'Вчера';return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});}
+
+// ── BLOCKING / MUTED CHATS HELPERS ──
+const isBlockedPair=uid=>blockedByMe.has(uid)||blockedMe.has(uid);
+function persistMuted(){localStorage.setItem('bundle-muted',JSON.stringify([...mutedChatIds]));}
+function isChatMuted(id){return mutedChatIds.has(id);}
+function toggleChatMute(id){if(mutedChatIds.has(id))mutedChatIds.delete(id);else mutedChatIds.add(id);persistMuted();}
