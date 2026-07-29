@@ -161,6 +161,10 @@ function confirmLogout(){
   localStorage.removeItem('bundle-user');
   me=null;lastSenderId=null;lastDate=null;renderedIds.clear();
   clearInterval(pollTimer);document.removeEventListener('visibilitychange',onVis);
+  clearInterval(onlineInterval);clearInterval(lastSeenInterval);clearInterval(muteCheckInterval);
+  clearInterval(dmThreadsPollTimer);clearInterval(dmPollTimer);
+  currentMode='global';currentDMUser=null;currentThreadId=null;dmCannotSend=false;dmThreads=[];
+  blockedByMe=new Set();blockedMe=new Set();
   lastMsgId=0;attachFile=null;
   document.getElementById('chatScreen').classList.remove('active');
   document.getElementById('authScreen').classList.add('active');
@@ -181,9 +185,9 @@ async function enterChat(){
   await loadMessages();
   connectPoll();
   loadDmThreadsAndBlocks();
-  setInterval(updateOnline,30000);
-  setInterval(()=>dbP('bundle_users',`id=eq.${me.id}`,{last_seen:new Date().toISOString()}).catch(()=>{}),20000);
-  setInterval(checkMute,15000);
+  onlineInterval=setInterval(updateOnline,30000);
+  lastSeenInterval=setInterval(()=>dbP('bundle_users',`id=eq.${me.id}`,{last_seen:new Date().toISOString()}).catch(()=>{}),20000);
+  muteCheckInterval=setInterval(checkMute,15000);
 }
 function updateSidebar(){
   document.getElementById('myNickSidebar').textContent=me.nickname;

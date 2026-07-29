@@ -26,3 +26,4 @@ let dotsMenuCtx=null;             // {type:'global'} | {type:'dm', threadId, thr
 let currentThreadId=null;         // id треда текущего открытого личного чата
 let dmThreadsPollTimer=null;
 let dmCannotSend=false;           // true пока получатель заявки её не принял
+let onlineInterval=null,lastSeenInterval=null,muteCheckInterval=null;
